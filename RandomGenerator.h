@@ -13,12 +13,12 @@ namespace miit::algebra
 		/**
 		 * @brief Равномерное целочисленное распределение
 		 */
-		std::uniform_int_distribution<int> distribution;
+		mutable std::uniform_int_distribution<int> distribution;
 
 		/**
 		 * @brief Генератор псевдослучайных чисел на основе вихря Мерсенна
 		 */
-		std::mt19937 generator;
+		mutable std::mt19937 generator;
 
 	public:
 		/**
@@ -32,6 +32,6 @@ namespace miit::algebra
 		 * @brief Сгенерировать случайное целое число из заданного диапазона
 		 * @return Случайное число в диапазоне [min, max]
 		 */
-		int generate() override;
+		int generate() const override;
 	};
 }
