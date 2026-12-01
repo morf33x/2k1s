@@ -29,7 +29,7 @@ namespace miit::algebra
 		 * @param mat Ссылка на исходную матрицу
 		 * @param gen Ссылка на генератор значений
 		 */
-		Task2(Matrix<int>& mat, Generator& gen);
+		Task2(Matrix<int>& mat, const Generator& gen);
 
 		/**
 		 * @brief Вставить столбец из нулей после каждого столбца с максимальным по модулю элементом
