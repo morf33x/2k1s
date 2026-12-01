@@ -26,6 +26,6 @@ namespace miit::algebra
 		 * @brief Считать очередное число из потока
 		 * @return Считанное целочисленное значение
 		 */
-		int generate() override;
+		int generate() const override;
 	};
 }
