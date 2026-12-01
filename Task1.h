@@ -20,7 +20,7 @@ namespace miit::algebra
 		 * @param mat Ссылка на исходную матрицу
 		 * @param gen Ссылка на генератор значений
 		 */
-		Task1(Matrix<int>& mat, Generator& gen);
+		Task1(Matrix<int>& mat, const Generator& gen);
 
 		/**
 		 * @brief Заменить нули в каждом столбце на максимальный по модулю элемент матрицы
