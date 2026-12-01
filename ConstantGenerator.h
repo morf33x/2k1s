@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Generator.h"
 
 namespace miit::algebra
@@ -25,6 +25,6 @@ namespace miit::algebra
 		 * @brief Получить сохраненное константное значение
 		 * @return Фиксированное число
 		 */
-		int generate() override;
+		int generate() const override;
 	};
 }
