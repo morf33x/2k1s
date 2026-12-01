@@ -1,5 +1,4 @@
-﻿#include <iostream>
-#include <memory>
+#include <iostream>
 #include "Matrix.h"
 #include "Generator.h"
 #include "RandomGenerator.h"
@@ -20,62 +19,11 @@ enum GeneratorType
 };
 
 /**
- * @brief Отобразить диалог выбора генератора и создать соответствующий объект
- * @return Умный указатель std::unique_ptr на созданный генератор
- * @throw std::invalid_argument В случае некорректного выбора или недопустимого диапазона
+ * @brief Выполнить задания 1 и 2 с выбранным генератором
+ * @param mat Ссылка на матрицу
+ * @param generator Ссылка на генератор значений
  */
-std::unique_ptr<Generator> chooseGenerator()
-{
-	int choice = 0;
-	std::cout << "\nВыберите способ заполнения матрицы:\n";
-	std::cout << Random << " - Случайными числами\n";
-	std::cout << Keyboard << " - Вводом с клавиатуры\n";
-	std::cout << Constant << " - Одним конкретным числом\n";
-	std::cout << Zero << " - Нулями\n";
-	std::cout << "Ваш выбор: ";
-	std::cin >> choice;
-
-	switch (choice)
-	{
-	case Random:
-	{
-		int min = 0, max = 0;
-		std::cout << "Введите минимальное значение: ";
-		std::cin >> min;
-		std::cout << "Введите максимальное значение: ";
-		std::cin >> max;
-
-		if (min > max)
-		{
-			throw std::invalid_argument("Минимум не может быть больше максимума");
-		}
-
-		return std::make_unique<RandomGenerator>(min, max);
-	}
-
-	case Keyboard:
-	{
-		std::cout << "Введите элементы матрицы через пробел:\n";
-		return std::make_unique<IStreamGenerator>(std::cin);
-	}
-
-	case Constant:
-	{
-		int value = 0;
-		std::cout << "Введите число: ";
-		std::cin >> value;
-		return std::make_unique<ConstantGenerator>(value);
-	}
-
-	case Zero:
-	{
-		return std::make_unique<ZeroGenerator>();
-	}
-
-	default:
-		throw std::invalid_argument("Неверный пункт меню");
-	}
-}
+void runExercises(Matrix<int>& mat, const Generator& generator);
 
 int main()
 {
@@ -90,21 +38,64 @@ int main()
 		std::cin >> m;
 
 		Matrix<int> mat(n, m);
-		auto generator = chooseGenerator();
-		mat.fill(*generator);
 
-		std::cout << "\nИсходная матрица:\n" << mat;
-		std::cout << "Максимальный по модулю элемент: " << mat.maxAbsolute() << "\n";
+		int choice = 0;
+		std::cout << "\nВыберите способ заполнения матрицы:\n";
+		std::cout << Random << " - Случайными числами\n";
+		std::cout << Keyboard << " - Вводом с клавиатуры\n";
+		std::cout << Constant << " - Одним конкретным числом\n";
+		std::cout << Zero << " - Нулями\n";
+		std::cout << "Ваш выбор: ";
+		std::cin >> choice;
 
-		// Задание 1
-		Task1 task1(mat, *generator);
-		const Matrix<int>& res1 = task1.solve();
-		std::cout << "\nПосле задания 1 (замена нулевых элементов каждого столбца):\n" << res1;
+		switch (choice)
+		{
+		case Random:
+		{
+			int min = 0, max = 0;
+			std::cout << "Введите минимальное значение: ";
+			std::cin >> min;
+			std::cout << "Введите максимальное значение: ";
+			std::cin >> max;
 
-		// Задание 2
-		Task2 task2(mat, *generator);
-		const Matrix<int>& res2 = task2.solve();
-		std::cout << "\nПосле задания 2 (вставка столбца из нулей после максимума по модулю):\n" << res2;
+			if (min > max)
+			{
+				throw std::invalid_argument("Минимум не может быть больше максимума");
+			}
+
+			RandomGenerator generator(min, max);
+			runExercises(mat, generator);
+			break;
+		}
+
+		case Keyboard:
+		{
+			std::cout << "Введите элементы матрицы через пробел:\n";
+			IStreamGenerator generator(std::cin);
+			runExercises(mat, generator);
+			break;
+		}
+
+		case Constant:
+		{
+			int value = 0;
+			std::cout << "Введите число: ";
+			std::cin >> value;
+			ConstantGenerator generator(value);
+			runExercises(mat, generator);
+			break;
+		}
+
+		case Zero:
+		{
+			ZeroGenerator generator;
+			runExercises(mat, generator);
+			break;
+		}
+
+		default:
+			throw std::invalid_argument("Неверный пункт меню");
+		}
 	}
 	catch (const std::exception& e)
 	{
@@ -113,4 +104,22 @@ int main()
 	}
 
 	return 0;
+}
+
+void runExercises(Matrix<int>& mat, const Generator& generator)
+{
+	// Задание 1
+	Task1 task1(mat, generator);
+	const Matrix<int> initialMatrix = mat;
+	std::cout << "\nИсходная матрица:\n" << mat;
+
+	const Matrix<int>& res1 = task1.solve();
+	std::cout << "\nПосле задания 1 (замена нулевых элементов каждого столбца):\n" << res1;
+
+	// Задание 2 (используем ту же исходную матрицу без повторного ввода)
+	ZeroGenerator zerog;
+	Task2 task2(mat, zerog);
+	mat = initialMatrix;
+	const Matrix<int>& res2 = task2.solve();
+	std::cout << "\nПосле задания 2 (вставка столбца из нулей после максимума по модулю):\n" << res2;
 }
