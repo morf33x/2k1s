@@ -9,14 +9,14 @@ namespace miit::algebra
 	{
 	public:
 		/**
-		 * @brief Чисто виртуальный деструктор
+		 * @brief Виртуальный деструктор по умолчанию
 		 */
-		virtual ~Generator() = 0 {};
+		virtual ~Generator() = default;
 
 		/**
 		 * @brief Сгенерировать очередное целочисленное значение
 		 * @return Сгенерированное число
 		 */
-		virtual int generate() = 0;
+		virtual int generate() const = 0;
 	};
 }
