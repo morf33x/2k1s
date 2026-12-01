@@ -18,7 +18,14 @@ namespace miit::algebra
 		/**
 		 * @brief Ссылка на генератор элементов матрицы
 		 */
-		Generator& generator;
+		const Generator& generator;
+
+		/**
+		 * @brief Найти максимальный по модулю элемент матрицы
+		 * @return Элемент матрицы с наибольшим значением модуля (|x|)
+		 * @throw std::invalid_argument Если матрица пустая
+		 */
+		int maxAbsolute() const;
 
 	public:
 		/**
@@ -26,7 +33,7 @@ namespace miit::algebra
 		 * @param mat Ссылка на исходную матрицу
 		 * @param gen Ссылка на генератор значений
 		 */
-		Exercise(Matrix<int>& mat, Generator& gen);
+		Exercise(Matrix<int>& mat, const Generator& gen);
 
 		/**
 		 * @brief Виртуальный деструктор по умолчанию
