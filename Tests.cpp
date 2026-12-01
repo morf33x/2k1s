@@ -1,4 +1,4 @@
-﻿#include "CppUnitTest.h"
+#include "CppUnitTest.h"
 #include <sstream>
 #include <stdexcept>
 #include "../include/Matrix.h"
@@ -82,15 +82,15 @@ namespace UnitTests
 		TEST_METHOD(DefaultConstructorIsEmpty)
 		{
 			Matrix<int> m;
-			Assert::AreEqual(0, m.rowsCount());
-			Assert::AreEqual(0, m.columnsCount());
+			Assert::AreEqual(static_cast<size_t>(0), m.rowsCount());
+			Assert::AreEqual(static_cast<size_t>(0), m.columnsCount());
 		}
 
 		TEST_METHOD(ConstructorCreatesZeroMatrix)
 		{
 			Matrix<int> m(2, 3);
-			Assert::AreEqual(2, m.rowsCount());
-			Assert::AreEqual(3, m.columnsCount());
+			Assert::AreEqual(static_cast<size_t>(2), m.rowsCount());
+			Assert::AreEqual(static_cast<size_t>(3), m.columnsCount());
 			Assert::AreEqual(0, m[0][0]);
 			Assert::AreEqual(0, m[1][2]);
 		}
@@ -101,7 +101,7 @@ namespace UnitTests
 				Matrix<int>(0, 2);
 			});
 			Assert::ExpectException<std::invalid_argument>([]() {
-				Matrix<int>(-1, 3);
+				Matrix<int>(2, 0);
 			});
 		}
 
@@ -149,63 +149,12 @@ namespace UnitTests
 		TEST_METHOD(IndexOperatorThrowsOutOfRange)
 		{
 			Matrix<int> m(2, 2);
-			Assert::ExpectException<std::invalid_argument>([&]() {
+			Assert::ExpectException<std::out_of_range>([&]() {
 				(void)m[2][0];
 			});
-			Assert::ExpectException<std::invalid_argument>([&]() {
+			Assert::ExpectException<std::out_of_range>([&]() {
 				(void)m[5][0];
 			});
-		}
-
-		TEST_METHOD(NegativeIndexSupport)
-		{
-			Matrix<int> m(2, 2);
-			m[0][0] = 1; m[0][1] = 2;
-			m[1][0] = 3; m[1][1] = 4;
-
-			Assert::AreEqual(3, m[-1][0]);
-			Assert::AreEqual(4, m[-1][1]);
-			Assert::AreEqual(1, m[-2][0]);
-
-			Assert::ExpectException<std::invalid_argument>([&]() {
-				(void)m[-3][0];
-			});
-		}
-
-		TEST_METHOD(MinimumAndMaximum)
-		{
-			Matrix<int> m(2, 2);
-			m[0][0] = -15; m[0][1] = 4;
-			m[1][0] = 8;   m[1][1] = 30;
-
-			Assert::AreEqual(-15, m.minimum());
-			Assert::AreEqual(30, m.maximum());
-		}
-
-		TEST_METHOD(MaxAbsoluteNegative)
-		{
-			Matrix<int> m(2, 2);
-			m[0][0] = -50; m[0][1] = 10;
-			m[1][0] = 20;  m[1][1] = -5;
-
-			Assert::AreEqual(-50, m.maxAbsolute());
-		}
-
-		TEST_METHOD(MaxAbsolutePositive)
-		{
-			Matrix<int> m(2, 2);
-			m[0][0] = -20; m[0][1] = 60;
-			m[1][0] = 15;  m[1][1] = -40;
-
-			Assert::AreEqual(60, m.maxAbsolute());
-		}
-
-		TEST_METHOD(EmptyMatrixThrowsOnExtremum)
-		{
-			Matrix<int> m;
-			Assert::ExpectException<std::invalid_argument>([&]() { (void)m.minimum(); });
-			Assert::ExpectException<std::invalid_argument>([&]() { (void)m.maximum(); });
-			Assert::ExpectException<std::invalid_argument>([&]() { (void)m.maxAbsolute(); });
 		}
 
 		TEST_METHOD(FillWithGenerator)
@@ -252,11 +201,9 @@ namespace UnitTests
 			md[1][0] = 3.1;
 			md[1][1] = 2.0;
 
-			Assert::AreEqual(2, md.rowsCount());
-			Assert::AreEqual(2, md.columnsCount());
-			Assert::AreEqual(-4.2, md.maxAbsolute());
-			Assert::AreEqual(-4.2, md.minimum());
-			Assert::AreEqual(3.1, md.maximum());
+			Assert::AreEqual(static_cast<size_t>(2), md.rowsCount());
+			Assert::AreEqual(static_cast<size_t>(2), md.columnsCount());
+			Assert::AreEqual(-4.2, md[0][1]);
 		}
 
 		TEST_METHOD(ConstMatrixMethodsWork)
@@ -266,13 +213,10 @@ namespace UnitTests
 			m[1][0] = 7;   m[1][1] = 0;
 
 			const Matrix<int>& constRef = m;
-			Assert::AreEqual(2, constRef.rowsCount());
-			Assert::AreEqual(2, constRef.columnsCount());
+			Assert::AreEqual(static_cast<size_t>(2), constRef.rowsCount());
+			Assert::AreEqual(static_cast<size_t>(2), constRef.columnsCount());
 			Assert::AreEqual(-12, constRef[0][0]);
 			Assert::AreEqual(0, constRef[1][1]);
-			Assert::AreEqual(-12, constRef.minimum());
-			Assert::AreEqual(7, constRef.maximum());
-			Assert::AreEqual(-12, constRef.maxAbsolute());
 			std::string expected = "-12\t5\n7\t0\n";
 			Assert::AreEqual(expected.c_str(), constRef.toString().c_str());
 		}
@@ -283,16 +227,12 @@ namespace UnitTests
 	public:
 		TEST_METHOD(ReplacesZeroWithMaxAbs)
 		{
-			// Матрица 2x3. Максимум по модулю = 30.
-			// Столбец 0: 0, 5 -> 0 заменяется на 30
-			// Столбец 1: 10, 0 -> 0 заменяется на 30
-			// Столбец 2: 30, 2 -> нулей нет
+			std::istringstream input("0 10 30 5 0 2");
+			IStreamGenerator gen(input);
 			Matrix<int> m(2, 3);
-			m[0][0] = 0;  m[0][1] = 10; m[0][2] = 30;
-			m[1][0] = 5;  m[1][1] = 0;  m[1][2] = 2;
 
-			Task1 task(m);
-			Matrix<int> res = task.Solve();
+			Task1 task(m, gen);
+			Matrix<int> res = task.solve();
 
 			Assert::AreEqual(30, res[0][0]);
 			Assert::AreEqual(10, res[0][1]);
@@ -304,13 +244,12 @@ namespace UnitTests
 
 		TEST_METHOD(ReplacesZeroWithNegativeMaxAbs)
 		{
-			// Максимум по модулю = -40 (| -40 | = 40)
+			std::istringstream input("-40 0 0 15");
+			IStreamGenerator gen(input);
 			Matrix<int> m(2, 2);
-			m[0][0] = -40; m[0][1] = 0;
-			m[1][0] = 0;   m[1][1] = 15;
 
-			Task1 task(m);
-			Matrix<int> res = task.Solve();
+			Task1 task(m, gen);
+			Matrix<int> res = task.solve();
 
 			Assert::AreEqual(-40, res[0][0]);
 			Assert::AreEqual(-40, res[0][1]);
@@ -320,12 +259,12 @@ namespace UnitTests
 
 		TEST_METHOD(NoZeroesMatrixUnchanged)
 		{
+			std::istringstream input("1 2 3 4");
+			IStreamGenerator gen(input);
 			Matrix<int> m(2, 2);
-			m[0][0] = 1; m[0][1] = 2;
-			m[1][0] = 3; m[1][1] = 4;
 
-			Task1 task(m);
-			Matrix<int> res = task.Solve();
+			Task1 task(m, gen);
+			Matrix<int> res = task.solve();
 
 			Assert::AreEqual(1, res[0][0]);
 			Assert::AreEqual(2, res[0][1]);
@@ -335,13 +274,12 @@ namespace UnitTests
 
 		TEST_METHOD(EntireColumnOfZeroes)
 		{
+			std::istringstream input("0 8 0 2 0 3");
+			IStreamGenerator gen(input);
 			Matrix<int> m(3, 2);
-			m[0][0] = 0; m[0][1] = 8;
-			m[1][0] = 0; m[1][1] = 2;
-			m[2][0] = 0; m[2][1] = 3;
 
-			Task1 task(m);
-			Matrix<int> res = task.Solve();
+			Task1 task(m, gen);
+			Matrix<int> res = task.solve();
 
 			Assert::AreEqual(8, res[0][0]);
 			Assert::AreEqual(8, res[1][0]);
@@ -355,72 +293,59 @@ namespace UnitTests
 	public:
 		TEST_METHOD(InsertsZeroColumnAfterColumnsWithMaxAbs)
 		{
-			// Матрица 2x3. Максимум по модулю = 20.
-			// Присутствует в столбце 0 и столбце 2.
+			std::istringstream input("20 5 20 1 7 3");
+			IStreamGenerator gen(input);
 			Matrix<int> m(2, 3);
-			m[0][0] = 20; m[0][1] = 5; m[0][2] = 20;
-			m[1][0] = 1;  m[1][1] = 7; m[1][2] = 3;
 
-			Task2 task(m);
-			Matrix<int> res = task.Solve();
+			Task2 task(m, gen);
+			Matrix<int> res = task.solve();
 
-			// 3 исходных + 2 добавленных = 5 столбцов
-			Assert::AreEqual(5, res.columnsCount());
+			Assert::AreEqual(static_cast<size_t>(5), res.columnsCount());
 
-			// Столбец 0
 			Assert::AreEqual(20, res[0][0]);
 			Assert::AreEqual(1,  res[1][0]);
-			// Нулевой столбец
-			Assert::AreEqual(0, res[0][1]);
-			Assert::AreEqual(0, res[1][1]);
-			// Столбец 1
-			Assert::AreEqual(5, res[0][2]);
-			Assert::AreEqual(7, res[1][2]);
-			// Столбец 2
+			Assert::AreEqual(0,  res[0][1]);
+			Assert::AreEqual(0,  res[1][1]);
+			Assert::AreEqual(5,  res[0][2]);
+			Assert::AreEqual(7,  res[1][2]);
 			Assert::AreEqual(20, res[0][3]);
 			Assert::AreEqual(3,  res[1][3]);
-			// Нулевой столбец
-			Assert::AreEqual(0, res[0][4]);
-			Assert::AreEqual(0, res[1][4]);
+			Assert::AreEqual(0,  res[0][4]);
+			Assert::AreEqual(0,  res[1][4]);
 		}
 
 		TEST_METHOD(InsertsZeroColumnForNegativeMaxAbs)
 		{
-			// Максимум по модулю = -30 (| -30 | = 30) в столбце 0 и 30 в столбце 1
+			std::istringstream input("-30 30 5 2 1 4");
+			IStreamGenerator gen(input);
 			Matrix<int> m(2, 3);
-			m[0][0] = -30; m[0][1] = 30; m[0][2] = 5;
-			m[1][0] = 2;   m[1][1] = 1;  m[1][2] = 4;
 
-			Task2 task(m);
-			Matrix<int> res = task.Solve();
+			Task2 task(m, gen);
+			Matrix<int> res = task.solve();
 
-			Assert::AreEqual(5, res.columnsCount());
+			Assert::AreEqual(static_cast<size_t>(5), res.columnsCount());
 
-			// Столбец 0 (-30, 2)
 			Assert::AreEqual(-30, res[0][0]);
 			Assert::AreEqual(2,   res[1][0]);
-			// Нулевой
-			Assert::AreEqual(0, res[0][1]);
-			Assert::AreEqual(0, res[1][1]);
-			// Столбец 1 (30, 1)
-			Assert::AreEqual(30, res[0][2]);
-			Assert::AreEqual(1,  res[1][2]);
-			// Нулевой
-			Assert::AreEqual(0, res[0][3]);
-			Assert::AreEqual(0, res[1][3]);
-			// Столбец 2 (5, 4)
-			Assert::AreEqual(5, res[0][4]);
-			Assert::AreEqual(4, res[1][4]);
+			Assert::AreEqual(0,   res[0][1]);
+			Assert::AreEqual(0,   res[1][1]);
+			Assert::AreEqual(30,  res[0][2]);
+			Assert::AreEqual(1,   res[1][2]);
+			Assert::AreEqual(0,   res[0][3]);
+			Assert::AreEqual(0,   res[1][3]);
+			Assert::AreEqual(5,   res[0][4]);
+			Assert::AreEqual(4,   res[1][4]);
 		}
 
 		TEST_METHOD(EmptyMatrix)
 		{
+			ZeroGenerator gen;
 			Matrix<int> m;
-			Task2 task(m);
-			Matrix<int> res = task.Solve();
+			Task2 task(m, gen);
+			Matrix<int> res = task.solve();
 
-			Assert::AreEqual(0, res.rowsCount());
-			Assert::AreEqual(0, res.columnsCount());
+			Assert::AreEqual(static_cast<size_t>(0), res.rowsCount());
+			Assert::AreEqual(static_cast<size_t>(0), res.columnsCount());
 		}
 	};
 }
