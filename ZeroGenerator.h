@@ -18,6 +18,6 @@ namespace miit::algebra
 		 * @brief Получить нулевое значение
 		 * @return Всегда возвращает 0
 		 */
-		int generate() override;
+		int generate() const override;
 	};
 }
