@@ -4,7 +4,6 @@
 #include <string>
 #include <vector>
 #include <sstream>
-#include <cmath>
 #include <stdexcept>
 #include <cstddef>
 #include <utility>
@@ -176,91 +175,10 @@ namespace miit::algebra
 		}
 
 		/**
-		 * @brief Найти минимальный элемент матрицы
-		 * @return Константная ссылка на минимальный элемент матрицы
-		 * @throw std::invalid_argument Если матрица пустая
-		 */
-		const T& minimum() const
-		{
-			if (rows == 0 || cols == 0)
-			{
-				throw std::invalid_argument("Матрица пустая");
-			}
-			size_t minR = 0;
-			size_t minC = 0;
-			for (size_t i = 0; i < rows; i++)
-			{
-				for (size_t j = 0; j < cols; j++)
-				{
-					if (data[i][j] < data[minR][minC])
-					{
-						minR = i;
-						minC = j;
-					}
-				}
-			}
-			return data[minR][minC];
-		}
-
-		/**
-		 * @brief Найти максимальный элемент матрицы
-		 * @return Константная ссылка на максимальный элемент матрицы
-		 * @throw std::invalid_argument Если матрица пустая
-		 */
-		const T& maximum() const
-		{
-			if (rows == 0 || cols == 0)
-			{
-				throw std::invalid_argument("Матрица пустая");
-			}
-			size_t maxR = 0;
-			size_t maxC = 0;
-			for (size_t i = 0; i < rows; i++)
-			{
-				for (size_t j = 0; j < cols; j++)
-				{
-					if (data[i][j] > data[maxR][maxC])
-					{
-						maxR = i;
-						maxC = j;
-					}
-				}
-			}
-			return data[maxR][maxC];
-		}
-
-		/**
-		 * @brief Найти максимальный по модулю элемент матрицы
-		 * @return Константная ссылка на элемент матрицы с наибольшим значением модуля (|x|)
-		 * @throw std::invalid_argument Если матрица пустая
-		 */
-		const T& maxAbsolute() const
-		{
-			if (rows == 0 || cols == 0)
-			{
-				throw std::invalid_argument("Матрица пустая");
-			}
-			size_t maxR = 0;
-			size_t maxC = 0;
-			for (size_t i = 0; i < rows; i++)
-			{
-				for (size_t j = 0; j < cols; j++)
-				{
-					if (std::abs(data[i][j]) > std::abs(data[maxR][maxC]))
-					{
-						maxR = i;
-						maxC = j;
-					}
-				}
-			}
-			return data[maxR][maxC];
-		}
-
-		/**
 		 * @brief Заполнить все элементы матрицы с помощью переданного генератора
 		 * @param generator Объект генератора чисел
 		 */
-		void fill(Generator& generator)
+		void fill(const Generator& generator)
 		{
 			for (size_t i = 0; i < rows; i++)
 			{
