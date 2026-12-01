@@ -1,9 +1,9 @@
-﻿#include "Task2.h"
+#include "Task2.h"
 #include <cmath>
 
 namespace miit::algebra
 {
-	Task2::Task2(Matrix<int>& mat, Generator& gen)
+	Task2::Task2(Matrix<int>& mat, const Generator& gen)
 		: Exercise(mat, gen)
 	{
 	}
@@ -32,7 +32,7 @@ namespace miit::algebra
 			return result;
 		}
 
-		const int maxAbs = matrix.maxAbsolute();
+		const int maxAbs = maxAbsolute();
 
 		size_t extraCols = 0;
 		for (size_t j = 0; j < cols; j++)
