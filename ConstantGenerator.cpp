@@ -1,4 +1,4 @@
-﻿#include "ConstantGenerator.h"
+#include "ConstantGenerator.h"
 
 namespace miit::algebra
 {
@@ -7,7 +7,7 @@ namespace miit::algebra
 	{
 	}
 
-	int ConstantGenerator::generate()
+	int ConstantGenerator::generate() const
 	{
 		return value;
 	}
