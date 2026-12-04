@@ -105,21 +105,19 @@ int main()
 
 	return 0;
 }
-
 void runExercises(Matrix<int>& mat, const Generator& generator)
 {
 	// Задание 1
 	Task1 task1(mat, generator);
-	const Matrix<int> initialMatrix = mat;
 	std::cout << "\nИсходная матрица:\n" << mat;
 
 	const Matrix<int>& res1 = task1.solve();
 	std::cout << "\nПосле задания 1 (замена нулевых элементов каждого столбца):\n" << res1;
 
-	// Задание 2 (используем ту же исходную матрицу без повторного ввода)
-	ZeroGenerator zerog;
-	Task2 task2(mat, zerog);
-	mat = initialMatrix;
+	// Задание 2
+	Task2 task2(mat, generator);
+	std::cout << "\nИсходная матрица для задания 2:\n" << mat;
+
 	const Matrix<int>& res2 = task2.solve();
 	std::cout << "\nПосле задания 2 (вставка столбца из нулей после максимума по модулю):\n" << res2;
 }
