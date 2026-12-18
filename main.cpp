@@ -47,23 +47,15 @@ int main()
 		PackagedVegetable cherryTomatoes("Томаты черри", 110.0, 185.0, 50.0, 5.0, year{ 2026 } / 12 / 3, "пластиковый лоток", 7);
 		GreensVegetable dill("Укроп", 25.0, 50.0, 40.0, 4.0, year{ 2026 } / 12 / 5, 100, true);
 
-		// Коллекция объектов базового типа, заполненная объектами наследников
-		std::vector<const Vegetable*> catalog = {
-			&potatoes,
-			&carrots,
-			&cherryTomatoes,
-			&dill
-		};
-
-		// Итерация по коллекции базового класса с выводом в std::cout
-		printVegetableCollection("=== Все товары магазина (итерация по базовому классу Vegetable) ===", catalog);
-
 		// Регистрация поступлений и продаж в магазине
 		VegetableShop shop;
 		shop.addProduct(potatoes);
 		shop.addProduct(carrots);
 		shop.addProduct(cherryTomatoes);
 		shop.addProduct(dill);
+
+		// Итерация по коллекции базового класса с выводом в std::cout
+		printVegetableCollection("=== Все товары магазина (итерация по базовому классу Vegetable) ===", shop.getAllProducts());
 
 		shop.sellProduct("Картофель", 35.0, year{ 2026 } / 12 / 4);
 		shop.sellProduct("Картофель", 20.0, year{ 2026 } / 12 / 10);
